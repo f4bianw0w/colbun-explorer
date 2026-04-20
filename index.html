@@ -3,401 +3,659 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ColbunExplorer</title>
+    <title>Museo Angostura - Colbún</title>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
         body {
-            background-color: #ffffff;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow: hidden;
         }
-        .mobile-container {
+        .app-container {
             width: 100%;
             height: 100dvh;
             display: flex;
             flex-direction: column;
             position: relative;
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 80%);
         }
         .view {
             display: none;
             flex-direction: column;
             flex-grow: 1;
             overflow-y: auto;
-            padding-bottom: 80px;
-            animation: fadeIn 0.2s ease-in-out;
+            padding-bottom: 100px;
+            animation: fadeSlideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
         .view.active {
             display: flex;
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateX(10px); }
-            to { opacity: 1; transform: translateX(0); }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-
         .header {
-            background-color: #1a4a22;
-            color: white;
-            padding: 30px 20px 20px 20px;
+            padding: 50px 24px 20px 24px;
             position: relative;
-            flex-shrink: 0;
+            z-index: 10;
         }
-        .header h1 { font-size: 24px; margin-bottom: 8px; }
-        .header p { font-size: 15px; opacity: 0.9; }
-        
-        .progress-bar {
-            background-color: rgba(255,255,255,0.2);
-            border-radius: 10px;
-            padding: 8px 12px;
-            margin-top: 20px;
-            font-size: 13px;
-            display: inline-block;
+        .header-tag {
+            color: #10b981;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
         }
-
-        .grid-container {
+        .header h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            background: linear-gradient(to right, #f8fafc, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header p {
+            font-size: 15px;
+            color: #94a3b8;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+        .panel-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            padding: 20px;
-            background-color: #ffffff;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            padding: 0 24px 24px 24px;
         }
-        .card {
-            background-color: #f9f9f6;
-            border-radius: 18px;
-            padding: 20px 15px;
-            text-align: left;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            cursor: pointer;
-        }
-        .card:active {
-            transform: scale(0.97);
-        }
-        .card h3 { font-size: 16px; color: #333; margin-bottom: 5px; margin-top: 25px; }
-        .card p { font-size: 13px; color: #777; }
-        .icon { font-size: 28px; }
-
-        .back-btn {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-            margin-bottom: 20px;
+        .panel-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 24px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 20px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
-        .content-container {
-            padding: 20px;
-            background-color: #fafafa;
+        .panel-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .panel-card:active {
+            transform: scale(0.97);
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .panel-card:active::before {
+            opacity: 1;
+        }
+        .panel-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.05);
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .panel-info {
             flex-grow: 1;
         }
-        
-        .station {
-            display: flex;
-            align-items: center;
-            padding: 18px 15px;
-            background: white;
-            border-radius: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            border-left: 5px solid #ccc;
+        .panel-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #f1f5f9;
         }
-        .station.completed { border-left-color: #4CAF50; }
-        .station.active { border-left-color: #FFC107; background-color: #fffde7; }
-        
-        .station-icon {
-            font-size: 22px;
-            margin-right: 15px;
-            background: #eee;
-            border-radius: 50%;
-            width: 45px;
-            height: 45px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-shrink: 0;
-        }
-        .station.completed .station-icon { background: #e8f5e9; color: #4CAF50; }
-        .station.active .station-icon { background: #fff8e1; color: #FFC107; }
-        
-        .station-info { flex-grow: 1; }
-        .station-info h4 { font-size: 16px; color: #333; }
-        .station-info p { font-size: 13px; color: #666; margin-top: 4px; }
-        
-        .scan-btn {
-            background-color: #1a4a22;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 10px;
+        .panel-info p {
             font-size: 13px;
-            font-weight: bold;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        .panel-arrow {
+            color: #475569;
+            font-size: 20px;
+        }
+        .item-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            padding: 0 24px 24px 24px;
+        }
+        .item-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
             cursor: pointer;
-        }
-        .scan-btn:active { background-color: #113317; }
-
-        .species-card {
-            background: white;
-            border-radius: 15px;
+            transition: all 0.3s ease;
+            position: relative;
             overflow: hidden;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
-        .species-img {
-            height: 150px;
-            background-color: #e8f5e9;
+        .item-card.locked {
+            opacity: 0.6;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px dashed rgba(100, 116, 139, 0.3);
+        }
+        .item-card:active {
+            transform: scale(0.95);
+        }
+        .item-emoji {
+            font-size: 40px;
+            height: 80px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 50px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
         }
-        .species-details {
-            padding: 15px;
+        .item-card.locked .item-emoji {
+            filter: grayscale(100%) blur(2px);
+            opacity: 0.3;
         }
-        .species-tag {
-            background-color: #4CAF50;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 5px;
+        .item-card h4 {
+            font-size: 14px;
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .item-card.locked h4 {
+            color: #94a3b8;
+        }
+        .item-card span {
             font-size: 11px;
-            font-weight: bold;
-            display: inline-block;
-            margin-bottom: 10px;
+            color: #10b981;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
         }
-
-        .bus-info {
-            background: white;
-            border-radius: 15px;
-            padding: 20px;
-            text-align: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        .item-card.locked span {
+            color: #64748b;
         }
-        .bus-time {
-            font-size: 48px;
-            font-weight: bold;
-            color: #1a4a22;
-            margin: 10px 0;
+        .item-card.locked .lock-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -70%);
+            font-size: 24px;
+            color: #f8fafc;
+            opacity: 0.8;
         }
-
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.05);
             display: flex;
             justify-content: space-around;
-            padding: 12px 0 20px 0;
-            background-color: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid #eee;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-            z-index: 1000;
+            padding: 16px 0 24px 0;
+            z-index: 100;
         }
-        .nav-item {
-            text-align: center;
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #64748b;
             font-size: 11px;
-            color: #999;
+            font-weight: 500;
             cursor: pointer;
             width: 25%;
+            transition: color 0.3s;
         }
-        .nav-item span {
-            display: block;
+        .nav-btn span {
             font-size: 22px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        .nav-btn.active {
+            color: #10b981;
+        }
+        .nav-btn.active span {
+            opacity: 1;
+            transform: translateY(-2px);
+        }
+        .back-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 24px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+        }
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100dvh;
+            background: #0f172a;
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            animation: slideUpModal 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .modal.active {
+            display: flex;
+        }
+        @keyframes slideUpModal {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-header {
+            position: absolute;
+            top: 0; left: 0; width: 100%;
+            padding: 40px 24px 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 201;
+            background: linear-gradient(to bottom, rgba(15,23,42,0.9) 0%, rgba(15,23,42,0) 100%);
+        }
+        .btn-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: white;
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        .modal-image {
+            height: 40vh;
+            width: 100%;
+            background: #1e293b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 100px;
+        }
+        .modal-content {
+            padding: 32px 24px;
+            flex-grow: 1;
+            background: #0f172a;
+            border-top-left-radius: 32px;
+            border-top-right-radius: 32px;
+            margin-top: -32px;
+            position: relative;
+        }
+        .modal-tag {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+        .modal-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
             margin-bottom: 4px;
         }
-        .nav-item.active {
-            color: #1a4a22;
+        .modal-scientific {
+            font-size: 14px;
+            color: #94a3b8;
+            font-style: italic;
+            margin-bottom: 24px;
+            display: block;
+        }
+        .modal-desc {
+            font-size: 15px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .data-box {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .data-box span {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .data-box strong {
+            color: #f1f5f9;
+            font-size: 14px;
+        }
+        .qr-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100dvh;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        .qr-overlay.active {
+            display: flex;
+        }
+        .qr-nav {
+            padding: 40px 24px 20px 24px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .qr-message {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 16px;
             font-weight: 600;
+        }
+        #reader {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+        #reader video {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
         }
     </style>
 </head>
 <body>
 
-<div class="mobile-container">
-    
+<div class="app-container">
+
     <div id="view-inicio" class="view active">
         <div class="header">
-            <p>Sendero Embalse Norte</p>
-            <h1>Bienvenido al Embalse</h1>
-            <p>Escanea las estaciones del sendero</p>
-            <div class="progress-bar">⏱ 2/5 estaciones completadas</div>
+            <span class="header-tag">Parque Angostura</span>
+            <h1>Centro de<br>Visitantes</h1>
+            <p>Busca los códigos QR en los paneles físicos del museo y senderos para desbloquear contenido.</p>
         </div>
-
-        <div class="grid-container">
-            <div class="card" id="btn-open-ruta">
-                <div class="icon">🔲</div>
-                <h3>Estaciones QR</h3>
-                <p>5 puntos en ruta</p>
-            </div>
-            <div class="card" id="btn-open-especies">
-                <div class="icon">🍃</div>
-                <h3>Flora y fauna</h3>
-                <p>IA · Álbum</p>
-            </div>
-            <div class="card" id="btn-open-bus">
-                <div class="icon">🚌</div>
-                <h3>Próximo bus</h3>
-                <p>Tiempo real</p>
-            </div>
-            <div class="card">
-                <div class="icon">⭐</div>
-                <h3>Recompensas</h3>
-                <p>2 logros nuevos</p>
-            </div>
-        </div>
-    </div>
-
-    <div id="view-ruta" class="view">
-        <div class="header" style="padding-bottom: 30px;">
-            <button class="back-btn" onclick="switchView('inicio')">← Volver</button>
-            <h1>Ruta del Sendero</h1>
-            <p>Sigue el mapa y escanea los códigos</p>
-        </div>
-        
-        <div class="content-container">
-            <div class="station completed">
-                <div class="station-icon">✓</div>
-                <div class="station-info">
-                    <h4>1. Entrada Principal</h4>
-                    <p>Completado hace 30 min</p>
+        <div class="panel-grid">
+            <div class="panel-card" onclick="switchView('flora')">
+                <div class="panel-icon">🌿</div>
+                <div class="panel-info">
+                    <h3>Flora Nativa</h3>
+                    <p>Encuentra y escanea especies endémicas.</p>
                 </div>
+                <div class="panel-arrow">›</div>
             </div>
-            
-            <div class="station completed">
-                <div class="station-icon">✓</div>
-                <div class="station-info">
-                    <h4>2. Mirador Los Patos</h4>
-                    <p>Completado hace 10 min</p>
+            <div class="panel-card" onclick="switchView('fauna')">
+                <div class="panel-icon">🦊</div>
+                <div class="panel-info">
+                    <h3>Fauna Silvestre</h3>
+                    <p>Colecciona animales escaneando su QR.</p>
                 </div>
+                <div class="panel-arrow">›</div>
             </div>
-
-            <div class="station active">
-                <div class="station-icon">📍</div>
-                <div class="station-info">
-                    <h4>3. Zona de Coigües</h4>
-                    <p>Estás cerca. ¡Busca el QR!</p>
+            <div class="panel-card" onclick="switchView('turismo')">
+                <div class="panel-icon">🗺️</div>
+                <div class="panel-info">
+                    <h3>Puntos Turísticos</h3>
+                    <p>Miradores, plazas y puentes de la zona.</p>
                 </div>
-                <button class="scan-btn">Escanear</button>
-            </div>
-
-            <div class="station">
-                <div class="station-icon">🔒</div>
-                <div class="station-info">
-                    <h4>4. Puente Colgante</h4>
-                    <p>A 400 metros de distancia</p>
-                </div>
+                <div class="panel-arrow">›</div>
             </div>
         </div>
     </div>
 
-    <div id="view-especies" class="view">
-        <div class="header" style="padding-bottom: 30px;">
-            <button class="back-btn" onclick="switchView('inicio')">← Volver</button>
-            <h1>Álbum de Especies</h1>
-            <p>Flora y fauna descubierta</p>
+    <div id="view-flora" class="view">
+        <div class="header" style="padding-bottom: 24px;">
+            <div class="back-nav" onclick="switchView('inicio')">← Volver al inicio</div>
+            <span class="header-tag">Colección Digital</span>
+            <h1>Flora Nativa</h1>
+            <p>Toca una especie bloqueada para abrir la cámara y escanear su código QR.</p>
         </div>
-
-        <div class="content-container">
-            <div class="species-card">
-                <div class="species-img">🌳</div>
-                <div class="species-details">
-                    <span class="species-tag">Desbloqueado</span>
-                    <h3>Coigüe de Maule</h3>
-                    <p style="font-size: 13px; color: #666; margin-top: 5px;">Árbol endémico de Chile, presente en los alrededores del embalse. Alcanza hasta 30 metros de altura.</p>
-                </div>
-            </div>
-
-            <div class="species-card" style="opacity: 0.6;">
-                <div class="species-img" style="background-color: #f0f0f0;">❓</div>
-                <div class="species-details">
-                    <span class="species-tag" style="background-color: #999;">Pendiente</span>
-                    <h3>Especie Desconocida</h3>
-                    <p style="font-size: 13px; color: #666; margin-top: 5px;">Escanea la estación 3 para descubrir esta especie nativa.</p>
-                </div>
-            </div>
-        </div>
+        <div class="item-grid" id="grid-flora"></div>
     </div>
 
-    <div id="view-bus" class="view">
-        <div class="header" style="padding-bottom: 30px;">
-            <button class="back-btn" onclick="switchView('inicio')">← Volver</button>
-            <h1>Transporte</h1>
-            <p>Horarios hacia la ciudad</p>
+    <div id="view-fauna" class="view">
+        <div class="header" style="padding-bottom: 24px;">
+            <div class="back-nav" onclick="switchView('inicio')">← Volver al inicio</div>
+            <span class="header-tag">Colección Digital</span>
+            <h1>Fauna Silvestre</h1>
+            <p>Toca una especie bloqueada para abrir la cámara y escanear su código QR.</p>
         </div>
+        <div class="item-grid" id="grid-fauna"></div>
+    </div>
 
-        <div class="content-container">
-            <div class="bus-info">
-                <h3>Próximo bus sale en:</h3>
-                <div class="bus-time">14 min</div>
-                <p style="color: #666; font-size: 14px;">Paradero: Salida Principal Norte</p>
-                <button class="scan-btn" style="width: 100%; margin-top: 20px; padding: 15px;">Comprar pasaje</button>
-            </div>
-            
-            <h4 style="margin-top: 25px; margin-bottom: 10px; color: #333;">Siguientes salidas</h4>
-            <div class="station" style="padding: 12px 15px;">
-                <div class="station-info">
-                    <h4>16:30 hrs</h4>
-                    <p>Servicio Normal</p>
-                </div>
-            </div>
-            <div class="station" style="padding: 12px 15px;">
-                <div class="station-info">
-                    <h4>17:15 hrs</h4>
-                    <p>Servicio Normal</p>
-                </div>
-            </div>
+    <div id="view-turismo" class="view">
+        <div class="header" style="padding-bottom: 24px;">
+            <div class="back-nav" onclick="switchView('inicio')">← Volver al inicio</div>
+            <span class="header-tag">Colección Digital</span>
+            <h1>Puntos Turísticos</h1>
+            <p>Toca un lugar bloqueado para abrir la cámara y escanear su código QR in situ.</p>
         </div>
+        <div class="item-grid" id="grid-turismo"></div>
     </div>
 
     <div class="bottom-nav">
-        <div class="nav-item active" id="nav-inicio" onclick="switchView('inicio')"><span>🏠</span>Inicio</div>
-        <div class="nav-item" id="nav-qr" onclick="switchView('ruta')"><span>🔲</span>QR</div>
-        <div class="nav-item" id="nav-especies" onclick="switchView('especies')"><span>💧</span>Especies</div>
-        <div class="nav-item" id="nav-bus" onclick="switchView('bus')"><span>💳</span>Bus</div>
+        <div class="nav-btn active" id="nav-inicio" onclick="switchView('inicio')">
+            <span>🏛️</span> Inicio
+        </div>
+        <div class="nav-btn" id="nav-flora" onclick="switchView('flora')">
+            <span>🌿</span> Flora
+        </div>
+        <div class="nav-btn" id="nav-fauna" onclick="switchView('fauna')">
+            <span>🦊</span> Fauna
+        </div>
+        <div class="nav-btn" id="nav-turismo" onclick="switchView('turismo')">
+            <span>📍</span> Lugares
+        </div>
     </div>
 
 </div>
 
+<div class="modal" id="detail-modal">
+    <div class="modal-header">
+        <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-image" id="modal-emoji"></div>
+    <div class="modal-content">
+        <span class="modal-tag" id="modal-category"></span>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <span class="modal-scientific" id="modal-scientific"></span>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="data-grid">
+            <div class="data-box">
+                <span id="label-status">Estado de Conservación</span>
+                <strong id="modal-status"></strong>
+            </div>
+            <div class="data-box">
+                <span id="label-habitat">Hábitat Principal</span>
+                <strong id="modal-habitat"></strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="qr-overlay" id="qr-overlay">
+    <div class="qr-nav">
+        <button class="btn-close" onclick="closeScanner()">✕</button>
+    </div>
+    <div class="qr-message">Apunta la cámara al código QR de este elemento</div>
+    <div id="reader"></div>
+</div>
+
 <script>
-    const views = {
-        inicio: document.getElementById('view-inicio'),
-        ruta: document.getElementById('view-ruta'),
-        especies: document.getElementById('view-especies'),
-        bus: document.getElementById('view-bus')
+    const database = {
+        flora: [
+            { id: 'f1', emoji: '🌸', name: 'Copihue', scientific: 'Lapageria rosea', status: 'Protegida', habitat: 'Bosque húmedo', desc: 'Flor nacional de Chile. Es una enredadera perennifolia que crece en los bosques templados y oscuros. Su flor roja en forma de campana es un símbolo cultural del sur de Chile.', locked: true },
+            { id: 'f2', emoji: '🌳', name: 'Peumo', scientific: 'Cryptocarya alba', status: 'Preocupación menor', habitat: 'Quebradas y laderas', desc: 'Árbol endémico de follaje siempreverde denso y oscuro. Sus hojas tienen un aroma característico al romperse, y su fruto rojizo fue utilizado históricamente por los pueblos originarios.', locked: true },
+            { id: 'f3', emoji: '🍂', name: 'Quillay', scientific: 'Quillaja saponaria', status: 'Vulnerable', habitat: 'Suelos secos', desc: 'Árbol endémico reconocido por la alta concentración de saponina en su corteza, utilizada tradicionalmente como jabón natural y actualmente en la industria farmacéutica.', locked: true },
+            { id: 'f4', emoji: '🌱', name: 'Arrayán', scientific: 'Luma apiculata', status: 'Preocupación menor', habitat: 'Bordes de ríos', desc: 'Árbol inconfundible por su corteza de color rojo anaranjado muy lisa y fría al tacto. Crece lentamente y prefiere zonas con alta humedad cercanas a cursos de agua.', locked: true }
+        ],
+        fauna: [
+            { id: 'a1', emoji: '🦌', name: 'Pudú', scientific: 'Pudu puda', status: 'Vulnerable', habitat: 'Bosque denso', desc: 'El ciervo nativo más pequeño del mundo. Es un animal tímido y solitario que se oculta en la espesura del bosque del sur de Chile para protegerse de sus depredadores naturales.', locked: true },
+            { id: 'a2', emoji: '🐿️', name: 'Monito del Monte', scientific: 'Dromiciops gliroides', status: 'Casi amenazado', habitat: 'Dosel del bosque', desc: 'Considerado un fósil viviente, es un pequeño marsupial endémico de hábitos nocturnos. Es un dispersor de semillas clave para plantas como el quintral.', locked: true },
+            { id: 'a3', emoji: '🦊', name: 'Zorro Culpeo', scientific: 'Lycalopex culpaeus', status: 'Preocupación menor', habitat: 'Valles y montañas', desc: 'El segundo cánido más grande de Sudamérica. Es un cazador ágil de roedores, aves y lagartijas, cumpliendo un rol fundamental en el control de plagas del ecosistema.', locked: true },
+            { id: 'a4', emoji: '🐦', name: 'Carpintero Negro', scientific: 'Campephilus magellanicus', status: 'Preocupación menor', habitat: 'Bosques maduros', desc: 'El pájaro carpintero más grande de Sudamérica. El macho se distingue por su cabeza roja brillante. Su presencia indica que el bosque nativo se encuentra en buen estado de conservación.', locked: true }
+        ],
+        turismo: [
+            { id: 't1', emoji: '🔭', name: 'Mirador Machicura', scientific: 'Punto Panorámico', status: 'Acceso Público', habitat: 'Borde Lago', desc: 'Ofrece una vista privilegiada del lago Machicura y la precordillera. Ideal para fotografía y observación de aves al atardecer.', locked: true },
+            { id: 't2', emoji: '🌉', name: 'Puente Colgante', scientific: 'Estructura Histórica', status: 'Acceso Peatonal', habitat: 'Río Maule', desc: 'Tradicional puente colgante que cruza las aguas del río. Un hito arquitectónico local que conecta senderos y ofrece una experiencia única de cruce.', locked: true },
+            { id: 't3', emoji: '⛲', name: 'Plaza de Colbún', scientific: 'Centro Cívico', status: 'Punto de Encuentro', habitat: 'Zona Urbana', desc: 'El corazón de la comuna, rodeado de artesanía local y arquitectura tradicional. Un lugar perfecto para descansar y conocer la cultura de la zona.', locked: true },
+            { id: 't4', emoji: '🏕️', name: 'Zona de Picnic', scientific: 'Área Recreativa', status: 'Aforo Limitado', habitat: 'Bosque Nativo', desc: 'Espacio acondicionado bajo la sombra de árboles centenarios para el descanso de las familias, equipado con mesas y basureros ecológicos.', locked: true }
+        ]
     };
 
-    const navItems = {
-        inicio: document.getElementById('nav-inicio'),
-        ruta: document.getElementById('nav-qr'),
-        especies: document.getElementById('nav-especies'),
-        bus: document.getElementById('nav-bus')
-    };
+    let currentTargetItem = null;
+    let html5QrcodeScanner = null;
 
-    document.getElementById('btn-open-ruta').addEventListener('click', () => switchView('ruta'));
-    document.getElementById('btn-open-especies').addEventListener('click', () => switchView('especies'));
-    document.getElementById('btn-open-bus').addEventListener('click', () => switchView('bus'));
-
-    function switchView(targetView) {
-        Object.values(views).forEach(view => {
-            if (view) view.classList.remove('active');
+    function renderGrid(category) {
+        const container = document.getElementById('grid-' + category);
+        container.innerHTML = '';
+        database[category].forEach(item => {
+            const card = document.createElement('div');
+            card.className = `item-card ${item.locked ? 'locked' : ''}`;
+            
+            if (item.locked) {
+                card.onclick = () => openScanner(item, category);
+                card.innerHTML = `
+                    <div class="item-emoji">❓</div>
+                    <div class="lock-icon">🔒</div>
+                    <h4>Elemento Bloqueado</h4>
+                    <span>Tocar para escanear</span>
+                `;
+            } else {
+                card.onclick = () => openModal(item, category);
+                card.innerHTML = `
+                    <div class="item-emoji">${item.emoji}</div>
+                    <h4>${item.name}</h4>
+                    <span>Ver información</span>
+                `;
+            }
+            container.appendChild(card);
         });
+    }
+
+    renderGrid('flora');
+    renderGrid('fauna');
+    renderGrid('turismo');
+
+    function switchView(viewId) {
+        document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
         
-        Object.values(navItems).forEach(nav => {
-            if (nav) nav.classList.remove('active');
-        });
+        document.getElementById('view-' + viewId).classList.add('active');
+        const navBtn = document.getElementById('nav-' + viewId);
+        if(navBtn) navBtn.classList.add('active');
+        window.scrollTo(0, 0);
+    }
 
-        if (views[targetView]) {
-            views[targetView].classList.add('active');
+    function openScanner(item, category) {
+        currentTargetItem = { ...item, category };
+        document.getElementById('qr-overlay').classList.add('active');
+        
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", { fps: 10, qrbox: {width: 250, height: 250} }, false
+        );
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    }
+
+    function closeScanner() {
+        if (html5QrcodeScanner) {
+            html5QrcodeScanner.clear();
+        }
+        document.getElementById('qr-overlay').classList.remove('active');
+        currentTargetItem = null;
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        if (!currentTargetItem) return;
+
+        const dbCategory = database[currentTargetItem.category];
+        const itemIndex = dbCategory.findIndex(i => i.id === currentTargetItem.id);
+        
+        if (itemIndex !== -1) {
+            dbCategory[itemIndex].locked = false;
+        }
+
+        renderGrid(currentTargetItem.category);
+        
+        closeScanner();
+        
+        setTimeout(() => {
+            openModal(dbCategory[itemIndex], currentTargetItem.category);
+        }, 300);
+    }
+
+    function onScanFailure(error) {}
+
+    function openModal(item, category) {
+        document.getElementById('modal-emoji').innerText = item.emoji;
+        
+        let catText = 'Colección';
+        if(category === 'flora') catText = 'Flora Nativa';
+        else if(category === 'fauna') catText = 'Fauna Silvestre';
+        else if(category === 'turismo') catText = 'Punto Turístico';
+        
+        document.getElementById('modal-category').innerText = catText;
+        document.getElementById('modal-title').innerText = item.name;
+        document.getElementById('modal-scientific').innerText = item.scientific;
+        document.getElementById('modal-desc').innerText = item.desc;
+        document.getElementById('modal-status').innerText = item.status;
+        document.getElementById('modal-habitat').innerText = item.habitat;
+
+        if(category === 'turismo') {
+            document.getElementById('label-status').innerText = 'Tipo de Acceso';
+            document.getElementById('label-habitat').innerText = 'Entorno';
+        } else {
+            document.getElementById('label-status').innerText = 'Estado de Conservación';
+            document.getElementById('label-habitat').innerText = 'Hábitat Principal';
         }
         
-        if (navItems[targetView]) {
-            navItems[targetView].classList.add('active');
-        }
+        document.getElementById('detail-modal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('detail-modal').classList.remove('active');
     }
 </script>
 
